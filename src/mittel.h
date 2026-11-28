@@ -43,26 +43,38 @@ enum token_type { // C keywords start with _
   semi,  //;
 };
 
+typedef struct {
+  const char *lexeme;
+  enum token_type type;
+} KeywordMap;
+
+static const KeywordMap keywords[] = {
+    {"ret", ret}, {"int", _int},   {"void", _void}, {"char", _char},
+    {"if", _if},  {"else", _else}, {"loop", loop},  {"=", mov},
+    {"+", add},   {"-", sub},      {"*", mul},      {"/", _div},
+    {"(", rob},   {")", rcb},      {"{", cob},      {"}", ccb},
+    {";", semi},
+};
+
 struct token {
   int tid;
   enum token_type type;
-  bool is_keyword;
   bool is_string;
   int nvalue;
   char *svalue;
 };
 
-struct lexeme {
-  int lid; // lexeme identifier
+struct line {
+  int lid; // line identifier
   int token_count;
   struct token token_table[MAX_TOKENS_PER_LEXEME];
   int line_n; // line number
 };
 
 struct lines_t {
-  struct lexeme *l;
-  int lexeme_count;
-  int capacity;
+  struct line *l;
+  int line_count;
+  int lc_capacity;
 };
 
 extern struct lines_t lines;
@@ -70,5 +82,10 @@ extern struct lines_t lines;
 int run_lexer(char *file_stream, long file_size);
 int open_file(char *filename);
 int read_file_to_buffer(char *content_buffer);
+
+int _return_latest_lexeme_id();
+int _return_latest_token_id();
+int _return_prev_lexeme_id();
+int _return_prev_token_id();
 
 #endif
