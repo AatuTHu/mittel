@@ -1,0 +1,9 @@
+int ret_val = 12;
+int i = 0;
+int j = 0;
+
+if(i == j) {
+  int k = i + j;
+}
+
+ret ret_val;

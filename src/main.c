@@ -42,29 +42,23 @@ int main(int argc, char *argv[]) {
 
     for (int t = 0; t < lines.l[i].token_count; t++) {
       printf("[MAIN][INFO]: Token %d type is: ", t);
-      switch (lines.l[i].token_table[t].type) {
-      case _int:
-        printf(" int\n");
-        break;
-      case int_lit:
-        printf(" int_lit\n");
-        break;
 
-      case ret:
-        printf(" ret\n");
-        break;
-      case ident:
-        printf(" identifieri: %s\n", lines.l[i].token_table[t].svalue);
-        break;
-      case semi:
-        printf(" semicolon\n");
-        break;
-      case mov:
-        printf(" mov operator\n");
-        break;
-      default:
-        printf("unhandled\n");
-        break;
+      int arr_size = sizeof(keywords) / sizeof(keywords[0]);
+      for (int k = 0; k < arr_size; k++) {
+        if (lines.l[i].token_table[t].type == keywords[k].type) {
+          printf(" %s\n", keywords[k].lexeme);
+          break;
+        }
+
+        if (lines.l[i].token_table[t].type == ident) {
+          printf(" ident: %s\n", lines.l[i].token_table[t].svalue);
+          break;
+        }
+
+        if (lines.l[i].token_table[t].type == int_lit) {
+          printf(" int_lit: %d\n", lines.l[i].token_table[t].nvalue);
+          break;
+        }
       }
     }
   }

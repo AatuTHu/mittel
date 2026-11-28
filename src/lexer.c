@@ -5,6 +5,16 @@
 #include <stdlib.h>
 #include <string.h>
 
+static bool is_keyword(char *word) {
+  int arr_size = sizeof(keywords) / sizeof(keywords[0]);
+  for (int i = 0; i < arr_size; i++) {
+    if (strcmp(word, keywords[i].lexeme) == 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
 static void _create_tokken(char *word) {
 
   int lex_id = _return_latest_lexeme_id();
@@ -34,8 +44,10 @@ static void _create_tokken(char *word) {
   if (!is_digit) {
     int prev_token_id = _return_prev_token_id();
     if (prev_token_id != token_id) {
-      t->svalue = malloc(sizeof(word));
+      int word_len = strlen(word);
+      t->svalue = malloc(word_len + 1);
       memcpy(t->svalue, word, strlen(word));
+      t->svalue[word_len] = '\0';
       t->is_string = true;
       t->type = ident;
     }
@@ -47,7 +59,6 @@ static void _create_tokken(char *word) {
   /*printf("[_CREATE_TOKKEN]: Token created with the following attributes: \n");
   printf("[_CREATE_TOKKEN]: Tid: %d\n", t->tid);
   printf("[_CREATE_TOKKEN]: Type: %d\n", t->type);
-  printf("[_CREATE_TOKKEN]: Is_keyword: %d\n", t->is_keyword);
   printf("[_CREATE_TOKKEN]: Is_string: %d\n", t->is_string);
   printf("[_CREATE_TOKKEN]: N_value: %d\n", t->nvalue);
   printf("[_CREATE_TOKKEN]: S_value: %s\n", t->svalue);*/
@@ -86,15 +97,25 @@ static void analyze_line(char *line, int line_length) {
       continue;
     }
 
-    if (c == ';') {
-      word[word_pos] = c;
-      word[++word_pos] = '\0';
+    if (c == '\n') {
+      printf("[LEXER][ANALYZE_LINE]: Skipping new_line operator\n");
+      continue;
+    }
 
-      printf("[LEXER][ANALYZE_LINE]: Ending Token: %s\n", word);
+    if (is_keyword(&c)) {
+      word[0] = c;
+      word[1] = '\0';
 
       _create_tokken(word);
+
       memset(word, 0, line_length);
-      break;
+      word_pos = 0;
+
+      if (c == ';') {
+        break;
+      }
+
+      continue;
     }
 
     if (c != ' ' && (next_c == ' ' || next_c == ';')) {
