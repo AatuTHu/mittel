@@ -39,21 +39,29 @@ static void _create_tokken(char *word) {
     }
   }
 
-  bool is_digit = isdigit(word[0]);
-
-  if (!is_digit) {
-    int prev_token_id = _return_prev_token_id();
-    if (prev_token_id != token_id) {
-      int word_len = strlen(word);
-      t->svalue = malloc(word_len + 1);
-      memcpy(t->svalue, word, strlen(word));
-      t->svalue[word_len] = '\0';
-      t->is_string = true;
-      t->type = ident;
-    }
-  } else {
+  if (isdigit(word[0])) {
     t->nvalue = atoi(word);
     t->type = int_lit;
+    lines.l[lex_id].token_table[token_id] = *t;
+    lines.l[lex_id].token_count++;
+    return;
+  }
+
+  int word_len = strlen(word);
+
+  if (word_len > 0) {
+    t->svalue = malloc(word_len + 1);
+    memcpy(t->svalue, word, strlen(word));
+    t->svalue[word_len] = '\0';
+    t->is_string = true;
+  }
+
+  if (_return_prev_token_id() == 0) {
+    t->type = fn;
+  } else if (lines.l[lex_id].token_table[_return_prev_token_id()].type == rob) {
+    t->type = str_lit;
+  } else {
+    t->type = ident;
   }
 
   /*printf("[_CREATE_TOKKEN]: Token created with the following attributes: \n");
@@ -132,6 +140,35 @@ static void analyze_line(char *line, int line_length) {
       // printf("[LEXER][ANALYZE_LINE]: Saving char: %c\n", c);
       word[word_pos] = c;
       word_pos++;
+    }
+
+    if (c == '"') {
+      i++;
+      for (int s = i; s < line_length; s++) {
+        char temp_c = line[s];
+
+        if (temp_c == '\0') {
+          break;
+        }
+
+        if (temp_c == '"') {
+          printf("[LEXER][ANALYZE_LINE]: word atm: %s\n", word);
+          word[word_pos] = temp_c;
+          word_pos++;
+          word[word_pos] = '\0';
+          _create_tokken(word);
+
+          memset(word, 0, line_length);
+          word_pos = 0;
+          break;
+        }
+
+        i++;
+        word[word_pos] = temp_c;
+        word_pos++;
+      }
+
+      continue;
     }
 
     if (next_c == ' ' || next_c == ';') {

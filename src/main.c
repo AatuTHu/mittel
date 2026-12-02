@@ -55,8 +55,19 @@ int main(int argc, char *argv[]) {
           break;
         }
 
+        if (lines.l[i].token_table[t].type == fn &&
+            lines.l[i].token_table[t].is_string) {
+          printf(" fn: %s\n", lines.l[i].token_table[t].svalue);
+          break;
+        }
+
         if (lines.l[i].token_table[t].type == int_lit) {
           printf(" int_lit: %d\n", lines.l[i].token_table[t].nvalue);
+          break;
+        }
+
+        if (lines.l[i].token_table[t].type == str_lit) {
+          printf(" str_lit: %s\n", lines.l[i].token_table[t].svalue);
           break;
         }
       }

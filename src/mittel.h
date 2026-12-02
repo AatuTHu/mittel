@@ -19,7 +19,7 @@ enum token_type { // C keywords start with _
   float_lit,
   _int,
   _void,
-  _char,
+  str,
   _break,
   _continue,
   _case,
@@ -46,6 +46,7 @@ enum token_type { // C keywords start with _
   smorth, //<=
   biorth, //>=
   semi,   //;
+  fn,
 };
 
 typedef struct {
@@ -54,12 +55,11 @@ typedef struct {
 } KeywordMap;
 
 static const KeywordMap keywords[] = {
-    {"ret", ret},   {"int", _int},   {"void", _void}, {"char", _char},
-    {"if", _if},    {"else", _else}, {"loop", loop},  {"=", mov},
-    {"+", add},     {"-", sub},      {"*", mul},      {"/", _div},
-    {"(", rob},     {")", rcb},      {"{", cob},      {"}", ccb},
-    {";", semi},    {"==", equ},     {"<", smth},     {">", bith},
-    {"<=", smorth}, {">=", biorth},
+    {"ret", ret},    {"int", _int},  {"void", _void}, {"str", str}, {"if", _if},
+    {"else", _else}, {"loop", loop}, {"=", mov},      {"+", add},   {"-", sub},
+    {"*", mul},      {"/", _div},    {"(", rob},      {")", rcb},   {"{", cob},
+    {"}", ccb},      {";", semi},    {"==", equ},     {"<", smth},  {">", bith},
+    {"<=", smorth},  {">=", biorth}, {"fn", fn},
 };
 
 struct token {

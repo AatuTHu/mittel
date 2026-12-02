@@ -1,5 +1,7 @@
 # Context-Free Grammar Notes
 
+This was written by a not very wise person.
+
 ## Basics
 - `S` <- head symbol
 - `EXPR` <- expression
@@ -10,14 +12,17 @@ In this document, things inside `[]` are optional/conditional (not required). A 
 
 ## S, EXPR, STM, ARM
 
-Head symbols is a token types and their keywords are as follows:
-- **param:** `'int'`, `'string'`, `'void'`
+Head symbols is a token types and their keywords are as follows (but not limited):
+- **param:** `'int'`, `'str'`, `'void'`
 - **cond:** `'if'`, `'else if'`, `'else'`
 - **loop:** `'loop'`, `'for'`, `'while'`
-- **bopen:** `'{'`, `'('`
-- **bclose:** `'}'`, `')'`
+- **rob:** `'('`
+- **rcb:** `')'`
+- cob: `'{'`
+. ccb: `'}'`
 - **ret:** `'ret'`
 - **semi:** `';'`
+
 
 Param, bopen, bclose, ret and semi are terminal tokens meaning nothing further can be created from them. Cond and loop are non terminal meaning they can be expanded.
 
@@ -37,7 +42,7 @@ Param, bopen, bclose, ret and semi are terminal tokens meaning nothing further c
 ### Assign
 `S` is a type keyword such as `int` or `string`:
 - `S -> id: name : value: ( digit || name || void ) ;`
-- Valid single digits are `0` through `9` (where specified). Names must be initialized before use, and `void` means assigning with only a type and identifier, defaulting to `0`.
+- Valid single digits are `0` through `9` (where specified). Names must be initialized before use.
 
 ### Conditional, Multi-Conditional, Conditional-Else
 `S` is a conditional keyword (`if`, `else if`, or `else`):
@@ -54,12 +59,18 @@ In `if () {} else if () {} else {}`, the final `else` branch runs if none of the
 - `S -> for ( ['assign', 'digit'] ; EXPR ; ARM ) { STM ; }`
 - `S -> while ( EXPR, ARM, DIGIT ) { STM ; }`
 
+Loop differs from the other loops in that it does not have a condition. It just loops given amount of times and then breaks.
+
 ### Call
 `S` is an identifier followed by `()`:
 - `S -> id ( ['digit', 'ARM', 'void'] ) ;`
 
-A call must be defined before it is used. To define a call, `S` uses the `const` keyword:
+A call must be defined before it is used. To define a call, `S` uses the `fn` keyword:
 - `S -> type id:name = ( ['type id:name', 'void'] ) => { STM ; }`
+
+Example function declaration:
+`fn int main = (str example_arq) => {}`
+
 
 ### Return
 `S` is the `ret` keyword:

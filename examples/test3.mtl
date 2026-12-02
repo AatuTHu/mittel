@@ -1,0 +1,3 @@
+str name = "J.R.R Tolkien\n";
+log("test\0_string\n");
+ret 0;
