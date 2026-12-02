@@ -7,7 +7,7 @@ struct lines_t lines;
 int main(int argc, char *argv[]) {
   if (argc != 2) {
     fprintf(stderr, "No source file given\n");
-    fprintf(stderr, "Try again like lacc <path_to_file.lac>\n");
+    fprintf(stderr, "Try again like lacc <path_to_file.mtl>\n");
     return EXIT_FAILURE;
   }
 
