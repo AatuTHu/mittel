@@ -27,20 +27,25 @@ enum token_type { // C keywords start with _
   _if,
   _else,
   _switch,
-  mov,   // =
-  add,   // +
-  sub,   // -
-  mul,   // *
-  _div,  // /
-  loop,  // loop
-  floop, // for loop
-  wloop, // while loop
-  rob,   // round open brackets
-  rcb,   // round closing brackets
-  cob,   // curly open brackets
-  ccb,   // curly closing brackets
-  ret,   // return
-  semi,  //;
+  mov,    // =
+  add,    // +
+  sub,    // -
+  mul,    // *
+  _div,   // /
+  loop,   // loop
+  floop,  // for loop
+  wloop,  // while loop
+  rob,    // round open brackets
+  rcb,    // round closing brackets
+  cob,    // curly open brackets
+  ccb,    // curly closing brackets
+  ret,    // return
+  equ,    // ==
+  smth,   //<
+  bith,   //>
+  smorth, //<=
+  biorth, //>=
+  semi,   //;
 };
 
 typedef struct {
@@ -49,11 +54,12 @@ typedef struct {
 } KeywordMap;
 
 static const KeywordMap keywords[] = {
-    {"ret", ret}, {"int", _int},   {"void", _void}, {"char", _char},
-    {"if", _if},  {"else", _else}, {"loop", loop},  {"=", mov},
-    {"+", add},   {"-", sub},      {"*", mul},      {"/", _div},
-    {"(", rob},   {")", rcb},      {"{", cob},      {"}", ccb},
-    {";", semi},
+    {"ret", ret},   {"int", _int},   {"void", _void}, {"char", _char},
+    {"if", _if},    {"else", _else}, {"loop", loop},  {"=", mov},
+    {"+", add},     {"-", sub},      {"*", mul},      {"/", _div},
+    {"(", rob},     {")", rcb},      {"{", cob},      {"}", ccb},
+    {";", semi},    {"==", equ},     {"<", smth},     {">", bith},
+    {"<=", smorth}, {">=", biorth},
 };
 
 struct token {

@@ -98,11 +98,21 @@ static void analyze_line(char *line, int line_length) {
     }
 
     if (c == '\n') {
-      printf("[LEXER][ANALYZE_LINE]: Skipping new_line operator\n");
       continue;
     }
 
     if (is_keyword(&c)) {
+      printf(
+          "[LEXER][ANALYZE_LINE]: Char was a keyword: %c, word length: %ld\n",
+          c, strlen(word));
+
+      if (word_pos != 0) {
+        printf("[LEXER][ANALYZE_LINE]: Sending word: %s\n", word);
+        _create_tokken(word);
+        memset(word, 0, line_length);
+        word_pos = 0;
+      }
+
       word[0] = c;
       word[1] = '\0';
 
@@ -118,23 +128,16 @@ static void analyze_line(char *line, int line_length) {
       continue;
     }
 
-    if (c != ' ' && (next_c == ' ' || next_c == ';')) {
-      word[word_pos] = c;
-      word[++word_pos] = '\0';
-
-      printf("[LEXER][ANALYZE_LINE]: middle word: %s\n", word);
-
-      _create_tokken(word);
-
-      memset(word, 0, line_length);
-      word_pos = 0;
-
-      continue;
-    }
-
     if (c != ' ') {
+      // printf("[LEXER][ANALYZE_LINE]: Saving char: %c\n", c);
       word[word_pos] = c;
       word_pos++;
+    }
+
+    if (next_c == ' ' || next_c == ';') {
+      _create_tokken(word);
+      memset(word, 0, line_length);
+      word_pos = 0;
     }
   }
 
