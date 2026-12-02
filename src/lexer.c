@@ -211,7 +211,7 @@ int run_lexer(char *file_stream, long file_size) {
       continue;
     }
 
-    if (c == ';') {
+    if (c == ';' || c == '\n') {
       line_buffer[lb_pos] = c;
       lb_pos++;
       line_buffer[lb_pos] = '\0';
