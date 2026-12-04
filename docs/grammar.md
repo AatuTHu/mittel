@@ -1,6 +1,6 @@
 # Context-Free Grammar Notes
 
-This was written by a not very wise person.
+My attempt at being academic.
 
 ## Basics
 - `S` <- head symbol

@@ -36,6 +36,11 @@ int main(int argc, char *argv[]) {
     return EXIT_FAILURE;
   }
 
+  if (run_parser() == EXIT_FAILURE) {
+    fprintf(stderr, "Parser failed!\n");
+    free(content_buffer);
+  }
+
   for (int i = 0; i < lines.line_count; i++) {
     printf("[MAIN][INFO]: Line index: %d\n", i);
     printf("[MAIN][INFO]: Token count: %d\n", lines.l[i].token_count);

@@ -55,11 +55,13 @@ typedef struct {
 } KeywordMap;
 
 static const KeywordMap keywords[] = {
-    {"ret", ret},    {"int", _int},  {"void", _void}, {"str", str}, {"if", _if},
-    {"else", _else}, {"loop", loop}, {"=", mov},      {"+", add},   {"-", sub},
-    {"*", mul},      {"/", _div},    {"(", rob},      {")", rcb},   {"{", cob},
-    {"}", ccb},      {";", semi},    {"==", equ},     {"<", smth},  {">", bith},
-    {"<=", smorth},  {">=", biorth}, {"fn", fn},
+    {"ret", ret},     {"int", _int},   {"void", _void}, {"str", str},
+    {"if", _if},      {"else", _else}, {"loop", loop},  {"for", floop},
+    {"while", wloop}, {"=", mov},      {"+", add},      {"-", sub},
+    {"*", mul},       {"/", _div},     {"(", rob},      {")", rcb},
+    {"{", cob},       {"}", ccb},      {";", semi},     {"==", equ},
+    {"<", smth},      {">", bith},     {"<=", smorth},  {">=", biorth},
+    {"fn", fn},
 };
 
 struct token {
@@ -86,6 +88,7 @@ struct lines_t {
 extern struct lines_t lines;
 
 int run_lexer(char *file_stream, long file_size);
+int run_parser();
 int open_file(char *filename);
 int read_file_to_buffer(char *content_buffer);
 

@@ -39,30 +39,28 @@ static void _create_tokken(char *word) {
     }
   }
 
-  if (isdigit(word[0])) {
-    t->nvalue = atoi(word);
-    t->type = int_lit;
+  if (!isdigit(word[0])) {
+    int word_len = strlen(word);
+
+    if (word_len > 0) {
+      t->svalue = malloc(word_len + 1);
+      memcpy(t->svalue, word, strlen(word));
+      t->svalue[word_len] = '\0';
+      t->is_string = true;
+    }
+
+    t->type = ident;
+
     lines.l[lex_id].token_table[token_id] = *t;
     lines.l[lex_id].token_count++;
     return;
   }
 
-  int word_len = strlen(word);
+  t->nvalue = atoi(word);
+  t->type = int_lit;
 
-  if (word_len > 0) {
-    t->svalue = malloc(word_len + 1);
-    memcpy(t->svalue, word, strlen(word));
-    t->svalue[word_len] = '\0';
-    t->is_string = true;
-  }
-
-  if (_return_prev_token_id() == 0) {
-    t->type = fn;
-  } else if (lines.l[lex_id].token_table[_return_prev_token_id()].type == rob) {
-    t->type = str_lit;
-  } else {
-    t->type = ident;
-  }
+  lines.l[lex_id].token_table[token_id] = *t;
+  lines.l[lex_id].token_count++;
 
   /*printf("[_CREATE_TOKKEN]: Token created with the following attributes: \n");
   printf("[_CREATE_TOKKEN]: Tid: %d\n", t->tid);
@@ -70,9 +68,6 @@ static void _create_tokken(char *word) {
   printf("[_CREATE_TOKKEN]: Is_string: %d\n", t->is_string);
   printf("[_CREATE_TOKKEN]: N_value: %d\n", t->nvalue);
   printf("[_CREATE_TOKKEN]: S_value: %s\n", t->svalue);*/
-
-  lines.l[lex_id].token_table[token_id] = *t;
-  lines.l[lex_id].token_count++;
 }
 
 static void analyze_line(char *line, int line_length) {
@@ -91,7 +86,11 @@ static void analyze_line(char *line, int line_length) {
   for (int i = 0; i < line_length; i++) {
 
     char c = line[i];
-    char next_c = line[i + 1];
+    char next_c = '\0';
+
+    if (i + 1 < line_length) {
+      next_c = line[i + 1];
+    }
 
     // printf("[LEXER][ANALYZE_LINE]: _cur_c: %c\n", c);
     // printf("[LEXER][ANALYZE_LINE]: next_c: %c\n", next_c);
@@ -129,10 +128,6 @@ static void analyze_line(char *line, int line_length) {
       memset(word, 0, line_length);
       word_pos = 0;
 
-      if (c == ';') {
-        break;
-      }
-
       continue;
     }
 
@@ -140,35 +135,6 @@ static void analyze_line(char *line, int line_length) {
       // printf("[LEXER][ANALYZE_LINE]: Saving char: %c\n", c);
       word[word_pos] = c;
       word_pos++;
-    }
-
-    if (c == '"') {
-      i++;
-      for (int s = i; s < line_length; s++) {
-        char temp_c = line[s];
-
-        if (temp_c == '\0') {
-          break;
-        }
-
-        if (temp_c == '"') {
-          printf("[LEXER][ANALYZE_LINE]: word atm: %s\n", word);
-          word[word_pos] = temp_c;
-          word_pos++;
-          word[word_pos] = '\0';
-          _create_tokken(word);
-
-          memset(word, 0, line_length);
-          word_pos = 0;
-          break;
-        }
-
-        i++;
-        word[word_pos] = temp_c;
-        word_pos++;
-      }
-
-      continue;
     }
 
     if (next_c == ' ' || next_c == ';') {
@@ -211,7 +177,7 @@ int run_lexer(char *file_stream, long file_size) {
       continue;
     }
 
-    if (c == ';' || c == '\n') {
+    if (c == '\n') {
       line_buffer[lb_pos] = c;
       lb_pos++;
       line_buffer[lb_pos] = '\0';

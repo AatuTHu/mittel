@@ -1,0 +1,16 @@
+fn void main = () => {
+
+  int i = 0;
+
+  loop(5) {
+    i = i + 1;
+  }
+
+  for(int j = 0; j < i; j++) {
+    if(j == 3) {
+        log("\nHello!");
+      }
+  }
+
+  ret;
+}
