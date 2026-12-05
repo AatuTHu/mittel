@@ -15,26 +15,20 @@ enum token_type { // C keywords start with _
   ident,
   int_lit,
   str_lit,
-  char_lit,
-  float_lit,
   _int,
   _void,
   str,
   _break,
-  _continue,
-  _case,
-  _default,
+  cont,
   _if,
   _else,
-  _switch,
   mov,    // =
   add,    // +
   sub,    // -
   mul,    // *
   _div,   // /
   loop,   // loop
-  floop,  // for loop
-  wloop,  // while loop
+  _for,   // for loop
   rob,    // round open brackets
   rcb,    // round closing brackets
   cob,    // curly open brackets
@@ -48,23 +42,25 @@ enum token_type { // C keywords start with _
   semi,   //;
   fn,
   arrow, //=>
-  inc1,  //++
-  sub1,  //--
+  inc,   //++
+  dec,   //--
+  comma,
 };
 
 typedef struct {
   const char *lexeme;
   enum token_type type;
-} KeywordMap;
+} Token_type_map;
 
-static const KeywordMap keywords[] = {
-    {"ret", ret},     {"int", _int},   {"void", _void}, {"str", str},
-    {"if", _if},      {"else", _else}, {"loop", loop},  {"for", floop},
-    {"while", wloop}, {"=", mov},      {"+", add},      {"-", sub},
-    {"*", mul},       {"/", _div},     {"(", rob},      {")", rcb},
-    {"{", cob},       {"}", ccb},      {";", semi},     {"==", equ},
-    {"<", smth},      {">", bith},     {"<=", smorth},  {">=", biorth},
-    {"fn", fn},       {"=>", arrow},   {"++", inc1},    {"--", sub1},
+static const Token_type_map types[] = {
+    {"ret", ret},       {"int", _int},     {"void", _void}, {"str", str},
+    {"if", _if},        {"else", _else},   {"loop", loop},  {"for", _for},
+    {"continue", cont}, {"break", _break}, {"fn", fn},      {"=>", arrow},
+    {"=", mov},         {"+", add},        {"-", sub},      {"*", mul},
+    {"/", _div},        {"(", rob},        {")", rcb},      {"{", cob},
+    {"}", ccb},         {";", semi},       {"==", equ},     {"<", smth},
+    {">", bith},        {"<=", smorth},    {">=", biorth},  {"++", inc},
+    {"--", dec},        {",", comma},
 };
 
 struct token {
@@ -75,12 +71,11 @@ struct token {
   char *svalue;
 };
 
-struct line {
-  int lid; // line identifier
+typedef struct line {
   int token_count;
   struct token token_table[MAX_TOKENS_PER_LEXEME];
   int line_n; // line number
-};
+} line;
 
 struct lines_t {
   struct line *l;
@@ -91,7 +86,6 @@ struct lines_t {
 extern struct lines_t lines;
 
 int run_lexer(char *file_stream, long file_size);
-int run_parser();
 int open_file(char *filename);
 int read_file_to_buffer(char *content_buffer);
 

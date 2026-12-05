@@ -6,9 +6,9 @@
 #include <string.h>
 
 static bool is_keyword(char *word) {
-  int arr_size = sizeof(keywords) / sizeof(keywords[0]);
+  int arr_size = sizeof(types) / sizeof(types[0]);
   for (int i = 0; i < arr_size; i++) {
-    if (strcmp(word, keywords[i].lexeme) == 0) {
+    if (strcmp(word, types[i].lexeme) == 0) {
       return true;
     }
   }
@@ -28,11 +28,11 @@ static void _create_tokken(char *word) {
   memset(t, 0, sizeof(struct token));
   t->tid = token_id;
 
-  int arr_size = sizeof(keywords) / sizeof(keywords[0]);
+  int arr_size = sizeof(types) / sizeof(types[0]);
 
   for (int i = 0; i < arr_size; i++) {
-    if (strcmp(word, keywords[i].lexeme) == 0) {
-      t->type = keywords[i].type;
+    if (strcmp(word, types[i].lexeme) == 0) {
+      t->type = types[i].type;
       lines.l[lex_id].token_table[token_id] = *t;
       lines.l[lex_id].token_count++;
       return;
@@ -70,7 +70,7 @@ static void _create_tokken(char *word) {
   printf("[_CREATE_TOKKEN]: S_value: %s\n", t->svalue);*/
 }
 
-static void analyze_line(char *line, int line_length) {
+static int analyze_line(char *line, int line_length) {
 
   // printf("[LEXER][ANALYZE_LINE]: Received line: %s\n", line);
 
@@ -79,9 +79,12 @@ static void analyze_line(char *line, int line_length) {
 
   if (word == NULL) {
     fprintf(stderr, "Unable to allocate word buffer");
+    return EXIT_FAILURE;
   }
 
   memset(word, 0, line_length);
+
+  bool reading_comment = false;
 
   for (int i = 0; i < line_length; i++) {
 
@@ -99,16 +102,16 @@ static void analyze_line(char *line, int line_length) {
     if (c == '\0')
       break;
 
-    if (c == ' ' && next_c == ' ') {
-      printf("[LEXER][ANALYZE_LINE]: Skipping a double space\n");
+    if ((c == ' ' && next_c == ' ') || c == '\n') {
       continue;
     }
 
-    if (c == '\n') {
-      continue;
+    if (c == '"') {
+      printf("[LEXER][ANALYZE_LINE]: Reading a str_lit!\n");
+      reading_comment = !reading_comment;
     }
 
-    if (is_keyword(&c)) {
+    if (!reading_comment && is_keyword(&c)) {
       printf(
           "[LEXER][ANALYZE_LINE]: Char was a keyword: %c, word length: %ld\n",
           c, strlen(word));
@@ -122,6 +125,12 @@ static void analyze_line(char *line, int line_length) {
 
       word[0] = c;
       word[1] = '\0';
+
+      if (next_c == '=' || next_c == '>' || next_c == '-' || next_c == '+') {
+        word[1] = next_c;
+        word[2] = '\0';
+        i++;
+      }
 
       _create_tokken(word);
 
@@ -145,11 +154,13 @@ static void analyze_line(char *line, int line_length) {
   }
 
   free(word);
+  return EXIT_SUCCESS;
 }
 
 int run_lexer(char *file_stream, long file_size) {
 
   lines.l = malloc(INITIAL_LINES_ARRAY_SIZE * sizeof(struct line));
+
   if (lines.l == NULL) {
     return EXIT_FAILURE;
   }
@@ -166,9 +177,8 @@ int run_lexer(char *file_stream, long file_size) {
 
   while (1) {
     char c = file_stream[current_char];
+
     if (c == '\0') {
-      char endl[2] = {'@', '\0'};
-      analyze_line(endl, strlen(endl));
       break;
     }
 
@@ -182,17 +192,17 @@ int run_lexer(char *file_stream, long file_size) {
       lb_pos++;
       line_buffer[lb_pos] = '\0';
 
-      analyze_line(line_buffer, strlen(line_buffer));
+      if (analyze_line(line_buffer, strlen(line_buffer)) == EXIT_FAILURE) {
+        free(line_buffer);
+        return EXIT_FAILURE;
+      }
+
       lines.line_count++;
       printf("[LEXER][RUN_LEXER]: File line count: %d\n", lines.line_count);
 
       memset(line_buffer, 0, file_size);
       lb_pos = 0;
       current_char++;
-
-      if (file_stream[current_char] == '\n') {
-        current_char++;
-      }
 
       continue;
     }

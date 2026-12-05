@@ -33,12 +33,14 @@ int main(int argc, char *argv[]) {
   if (run_lexer(content_buffer, file_size) == EXIT_FAILURE) {
     fprintf(stderr, "Lexing the buffer failed!\n");
     free(content_buffer);
-    return EXIT_FAILURE;
-  }
 
-  if (run_parser() == EXIT_FAILURE) {
-    fprintf(stderr, "Parser failed!\n");
-    free(content_buffer);
+    for (int i = 0; i < lines.line_count; i++) {
+      if (lines.l != NULL) {
+        free(lines.l);
+      }
+    }
+
+    return EXIT_FAILURE;
   }
 
   for (int i = 0; i < lines.line_count; i++) {
@@ -48,10 +50,10 @@ int main(int argc, char *argv[]) {
     for (int t = 0; t < lines.l[i].token_count; t++) {
       printf("[MAIN][INFO]: Token %d type is: ", t);
 
-      int arr_size = sizeof(keywords) / sizeof(keywords[0]);
+      int arr_size = sizeof(types) / sizeof(types[0]);
       for (int k = 0; k < arr_size; k++) {
-        if (lines.l[i].token_table[t].type == keywords[k].type) {
-          printf(" %s\n", keywords[k].lexeme);
+        if (lines.l[i].token_table[t].type == types[k].type) {
+          printf(" %s\n", types[k].lexeme);
           break;
         }
 

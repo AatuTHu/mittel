@@ -8,7 +8,7 @@ fn void main = () => {
 
   for(int j = 0; j < i; j--) {
     if(j == 3) {
-        log("\nHello!");
+        log("\nHel(int}lo!");
       }
   }
 
