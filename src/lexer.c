@@ -213,5 +213,5 @@ int run_lexer(char *file_stream, long file_size) {
   }
 
   free(line_buffer);
-  return EXIT_SUCCESS;
+  return EXIT_FAILURE;
 }

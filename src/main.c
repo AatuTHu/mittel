@@ -4,6 +4,25 @@
 
 struct lines_t lines;
 
+static void free_lines_and_tokens() {
+
+  for (int lid = 0; lid < lines.line_count; lid++) {
+    struct line *l = &lines.l[lid];
+
+    if (l == NULL) {
+      continue;
+    }
+
+    for (int tik = 0; tik < l->token_count; tik++) {
+      struct token *t = &l->token_table[tik];
+      if (t != NULL && t->is_string) {
+        free(t->svalue);
+      }
+    }
+  }
+  free(lines.l);
+}
+
 int main(int argc, char *argv[]) {
   if (argc != 2) {
     fprintf(stderr, "No source file given\n");
@@ -34,11 +53,7 @@ int main(int argc, char *argv[]) {
     fprintf(stderr, "Lexing the buffer failed!\n");
     free(content_buffer);
 
-    for (int i = 0; i < lines.line_count; i++) {
-      if (lines.l != NULL) {
-        free(lines.l);
-      }
-    }
+    free_lines_and_tokens();
 
     return EXIT_FAILURE;
   }
