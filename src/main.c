@@ -2,26 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-struct lines_t lines;
-
-static void free_lines_and_tokens() {
-
-  for (int lid = 0; lid < lines.line_count; lid++) {
-    struct line *l = &lines.l[lid];
-
-    if (l == NULL) {
-      continue;
-    }
-
-    for (int tik = 0; tik < l->token_count; tik++) {
-      struct token *t = &l->token_table[tik];
-      if (t != NULL && t->is_string) {
-        free(t->svalue);
-      }
-    }
-  }
-  free(lines.l);
-}
+struct token_t **token_table = NULL;
 
 int main(int argc, char *argv[]) {
   if (argc != 2) {
@@ -53,12 +34,40 @@ int main(int argc, char *argv[]) {
     fprintf(stderr, "Lexing the buffer failed!\n");
     free(content_buffer);
 
-    free_lines_and_tokens();
-
     return EXIT_FAILURE;
   }
 
-  for (int i = 0; i < lines.line_count; i++) {
+  for (int tid = 0; tid < token_count; tid++) {
+
+    struct token_t *t = token_table[tid];
+
+    printf("[MAIN][INFO]: Token %d type is: ", tid);
+
+    int arr_size = sizeof(types) / sizeof(types[0]);
+    for (int k = 0; k < arr_size; k++) {
+      if (t->type == types[k].type) {
+        printf("%s\n", types[k].lexeme);
+        break;
+      }
+
+      if (t->type == ident) {
+        printf("%s\n", t->svalue);
+        break;
+      }
+
+      if (t->type == int_lit) {
+        printf("%d\n", t->nvalue);
+        break;
+      }
+
+      if (t->type == str_lit) {
+        printf("%s\n", t->svalue);
+        break;
+      }
+    }
+  }
+
+  /*for (int i = 0; i < lines.line_count; i++) {
     printf("[MAIN][INFO]: Line index: %d\n", i);
     printf("[MAIN][INFO]: Token count: %d\n", lines.l[i].token_count);
 
@@ -94,7 +103,7 @@ int main(int argc, char *argv[]) {
         }
       }
     }
-  }
+  }*/
 
   free(content_buffer);
   return EXIT_SUCCESS;

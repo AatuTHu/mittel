@@ -1,124 +1,182 @@
-# Mittel grammar
+# Mittel Grammar
 
-- Statements are shortened to `stms` and expressions are shortened to `expr`.
-- In this document options are separated by `|` and optionals are placed inside `[` and `]`.
-Meaning inside section can be left blank or provided by what is in this document specified as correct grammar.
-- Tokens are separated with `::`.
-- `....` means repeating the left from 1 to N.
+## Notation
 
-- `block` - starts with `{` (`cob`) and ends with `}` (`ccb`), containing zero or more statements (`cob :: [ stms_list ] :: ccb`).
+- `stms` = statement; `expr` = expression; `list_expr` = logical chain (`&&` / `||`).
+- `A | B` means choose one of `A` or `B`.
+- `[ A ]` means `A` is optional (zero or one occurrence).
+- `A :: B` means `A` immediately followed by `B` (token or nonterminal sequence).
+- `A ....` means one or more repetitions of `A` (`A` repeated 1 to N times).
+- `( ... )` groups elements inside a rule.
 
-- `expr` - constructed out of literals, identifiers, conditional- and math operators. Is placed inside `rob` and `rcb` when grouping or used inside conditional and loop headers.
-- `expr_list` - is a list of expressions concatenated by binary operators. Each but the first `expr` depends on the `expr` left of it.
+## Lexical Rules & Tokens
 
-- `stms` - a single statement constructed out of keywords, delimiters, punctuation, literals and identifiers. Simple statements (declarations, assignments, `ret`, `cont`, `break`) are placed inside a `block` and terminated with `;` (`semi`). Compound statements (`if`, `else`, `loop`, `for`) attach to a `block` without needing a trailing `semi`.
-- `stms_list` - a sequence of one or more `stms` inside a `block` (`stms :: ....`). Each statement is independent of adjacent statements.
+Delimiters, punctuation, and operators map source lexemes to token types used by the lexer and parser.
 
-## Tokens
+### Keywords
+- `"ret"` -> `ret`
+- `"int"` -> `int`
+- `"void"` -> `void`
+- `"str"` -> `str`
+- `"if"` -> `if`
+- `"else"` -> `else`
+- `"loop"` -> `loop`
+- `"fn"` -> `fn`
+- `"continue"` -> `cont`
+- `"break"` -> `break`
 
-Delimiters, punctuation, and operators map source lexemes to token types used by the lexer and parser (for example, `{` is a lexeme with token type `cob`).
+### Delimiters and Punctuation
+- `"("` -> `rob`
+- `")"` -> `rcb`
+- `"{"` -> `cob`
+- `"}"` -> `ccb`
+- `";"` -> `semi`
+- `"=>"` -> `arrow`
+- `","` -> `comma`
+- `"="` -> `mov`
 
-### Keyword:
-    "ret" - ret           "int" - int           "void" - void
-    "str" - str           "if" - if             "else" - else
-    "loop" - loop         "for" - for           "fn" - fn
-    "continue" - cont     "break" - break,
+### Math and Unary Operators
+- `"+"` -> `add`
+- `"-"` -> `sub`
+- `"*"` -> `mul`
+- `"/"` -> `div`
+- `"++"` -> `inc`
+- `"--"` -> `dec`
 
-Some keywords are dependant of the other keywords. For example there cannot be `else` without `if` + `block` preceding it.
-`cont` and `break` can only be found inside `blocks` following `loop` and `for` statements. 
+### Binary Logical Operators
+- `"||"` -> `or`
+- `"&&"` -> `and`
 
-### Delimiters and Punctuation:
-    "(" - rob     ")" - rcb     "{" - cob
-    "}" - ccb     ";" - semi    "=>" - arrow
-    "," - comma,  "=" - mov
+### Conditional / Relational Operators
+- `"=="` -> `equ`
+- `"<"` -> `smth`
+- `">"` -> `bith`
+- `"<="` -> `smorth`
+- `">="` -> `biorth`
+- `"!="` -> `not`
 
-### Math operators:
-    "+" - add     "-" - sub     "*" - mul
-    "/" - div    "++" - inc   "--" - dec 
+### Literals and Identifiers
+- `ident` — identifier (must be unique within its declaration scope level)
+- `str_lit` — double-quoted string literal (`"..."`)
+- `int_lit` — integer literal (non-negative digits in the lexer; negative values are formed via unary `sub`)
 
-### Binary operators:
-    "||" - or     "&&" - and
+## Rules
 
-### Conditional operators
-    "==" - equ    "<" - smth    ">" - bith
-    "<=" - smorth ">=" - biorth "!=" - not
+1. **Control Flow Scope Rules:**
+  - `cont` and `break` are valid only inside a `block` nested within a `loop` statement.
+  - `else` and `else if` attach only to an immediately preceding `if` statement.
+  - `ret` with an `list_expr` is valid in `int` and `str` functions; bare `ret;` is valid in `void` functions.
+2. Function parameter declaration.
+  - `fn_params` can be declared with initial value or if left without initial value the `fn_params` are then initialized as 0 for `int` or `NULL` for `str`.
 
-### Literals and Identifiers:
-    ident, str_lit, int_lit
+## Operator Precedence (Highest to Lowest)
 
-`str_lit` must be enclosed with `"`.
-
-## Operator precedence
-
-Ordered from highest precedence to lowest precedence:
-
-1. `int_lit | str_lit | ident | rob :: expr_list :: rcb`
-2. `sub | inc | dec` (prefix unary)
-3. `mul | div`
-4. `add | sub`
-5. `equ | not | smth | bith | smorth | biorth`
-6. `and`
-7. `or`
+1. Primary & Calls: `int_lit | str_lit | ident | call_expr | rob :: list_expr :: rcb`
+2. Prefix & Postfix Unary: `( sub :: primary ) | ( primary :: ( inc | dec ) )`
+3. Multiplicative: `mul | div`
+4. Additive: `add | sub`
+5. Relational: `equ | not | smth | bith | smorth | biorth`
+6. Logical AND: `and`
+7. Logical OR: `or`
 
 ## Productions
-
-This should be read as "product:" followed with the different ways of constructing the product.
 
 - `program`:
   `fn_decl` :: `....`
 
-- `param`:
-  `int` :: `ident` :: `mov` :: `int_lit` :: `semi`
-| `str` :: `ident` :: `mov` :: `str_lit` :: `semi`
-| `int` :: `ident` :: `comma` :: `ident` :: `....` :: `mov` :: `int_lit` :: `semi`  notes: All `idents` initialized with the same literal.
-| `str` :: `ident` :: `comma` :: `ident` :: `....` :: `mov` :: `str_lit` :: `semi`  notes: All `idents` initialized with the same literal.
-
-After `param` is declared it can be noted to by using its `ident`. Thus identifiers are unique in its own scope level.
-
 - `fn_params`:
-  `rob` :: `int | str` :: `ident` :: `rcb`
-| `rob` :: `int | str` :: `ident` :: `comma` :: `int | str` :: `ident` :: `....` :: `rcb`
-| `rob` :: `rcb`
+  `rob` :: `[ ( int | str ) :: ident :: [ mov :: ( int_lit | str_lit) ] :: [ comma :: ( int | str ) :: ident :: [ mov ::( int_lit | str_lit) ] .... ] ]` :: `rcb`
 
 - `fn_decl`:
-`fn` :: `int | str | void` :: `ident` :: `fn_params` :: `arrow` :: `block`
+  `fn` :: `( int | str | void )` :: `ident` :: `fn_params` :: `arrow` :: `block`
+
+- `block`:
+  `cob` :: `[ stms_list ]` :: `ccb`
+
+- `stms_list`:
+  `stms` :: `....`
+
+- `expr`:
+| `unary_expr`
+| `mul_expr`
+| `add_expr`
+| `rel_expr`
+| `expr`
+| `list_expr`
+| `call_expr`
+
+- `unary_expr`:
+  `sub` :: `unary_expr`
+| `primary` :: `[ inc | dec ]`
+
+- `mul_expr`:
+  `unary_expr` :: `[ ( mul | div ) :: unary_expr :: .... ]`
+
+- `add_expr`:
+  `mul_expr` :: `[ ( add | sub ) :: mul_expr :: .... ]`
+
+- `rel_expr`:
+  `add_expr` :: `[ ( equ | not | smth | bith | smorth | biorth ) :: add_expr ]`
+
+- `expr`:
+  `rel_expr`
+
+- `list_expr`:
+  `expr` :: `[ ( and | or ) :: expr :: .... ]`
+
+- `call_expr`:
+  `ident` :: `rob` :: `[ list_expr :: [ comma :: list_expr :: .... ] ]` :: `rcb`
 
 - `stms`:
-  `param`
-| `assign_stms`
+  `assign_stms`
+| `inc_dec_stms`
+| `call_stms`
+| `math_stms`
 | `ret_stms`
 | `cont_stms`
 | `break_stms`
 | `if_stms`
-| `else_stms`
 | `loop_stms`
-| `for_stms`
-
 
 - `assign_stms`:
-  `ident` :: `mov` :: `int_lit | math_stms | ident` :: `semi`
+  `ident` :: `mov` :: `expr` :: `semi`
+
+- `inc_dec_core`:
+  `ident` :: `( inc | dec )`
+
+- `inc_dec_stms`:
+  `inc_dec_core` :: `semi`
+
+- `call_stms`:
+  `call_expr` :: `semi`
+
+- `math_atom`:
+  `int_lit`
+| `ident`
+| `call_expr`
 
 - `math_stms`:
-  `inc` :: `ident` :: `semi`
-| `dec` :: `ident` :: `semi`
-| `ident` :: `mul | div | add | sub` :: `ident | int literal`
-Math statements are as long as there are `int_liters` or `identifier` separated by `add | sub | mul | div`
+  `math_expr` :: `semi`
 
 - `ret_stms`:
-  `ret` :: `[ expr_list ]` :: `semi`
+  `ret` :: `[ list_expr ]` :: `semi`
 
 - `cont_stms`:
-  `cont` :: `semi`  notes: Only valid inside `block` following `loop` or `for`. Starts new cycle at the top of the function.
+  `cont` :: `semi`
 
 - `break_stms`:
-  `break` :: `semi`  notes: Only valid inside `block` following `loop` or `for`. Exits loop instantly.
+  `break` :: `semi`
 
-- conditional statements:
-`if` :: `rob` :: `expr_list` :: `rcb` :: `block`
-| `else` :: `block`
-| `else` :: `if` :: `rob` :: `expr_list` :: `rcb` :: `block`
+- `if_stms`:
+  `if` :: `rob` :: `list_expr` :: `rcb` :: `block` :: `[ else :: if :: rob :: list_expr :: rcb :: block :: .... ]` :: `[ else :: block ]`
 
-- loop statements:
-`loop` :: `rob` :: `expr` :: `rcb` :: `block`  notes: Repeats `block` for the count evaluated in `expr` (for example, `loop(5)` runs 5 times). Mutating an identifier used in `expr` inside `block` (such as `loop(number) { ++number; }`) extends the iteration target dynamically as the loop runs.
+- `loop_stms`:
+  `loop` :: `rob` :: `( inc_dec_core | ident  )` :: `rcb` :: `block`
 
-| `for` :: `rob` :: `[ param | assign_stms ]` :: `[ expr ]` :: `semi` :: `[ math_stms ]` :: `rcb` :: `block`
+- `primary`:
+  `int_lit`
+| `str_lit`
+| `ident`
+| `call_expr`
+| `rob` :: `list_expr` :: `rcb`
+

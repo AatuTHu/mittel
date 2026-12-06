@@ -1,3 +1,4 @@
-fn int increment = (int count) => {
-    count++;
+fn int increment = (int a = 2, int b) => {
+    a++;
+    b = a;
 }

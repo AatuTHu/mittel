@@ -2,7 +2,7 @@ int ret_val = 12;
 int i = 0;
 int j = 0;
 
-if(i == j) {
+if(i == j && j < 100) {
   int k = i + j;
 }
 

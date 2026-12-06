@@ -8,8 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define MAX_TOKENS_PER_LEXEME 100
-#define INITIAL_LINES_ARRAY_SIZE 500
+#define INITIAL_TOKEN_CAP 200
 
 enum token_type { // C keywords start with _
   ident,
@@ -45,6 +44,9 @@ enum token_type { // C keywords start with _
   inc,   //++
   dec,   //--
   comma,
+  _and, // &&
+  _or,  //||
+  _not, //!=
 };
 
 typedef struct {
@@ -60,38 +62,22 @@ static const Token_type_map types[] = {
     {"/", _div},        {"(", rob},        {")", rcb},      {"{", cob},
     {"}", ccb},         {";", semi},       {"==", equ},     {"<", smth},
     {">", bith},        {"<=", smorth},    {">=", biorth},  {"++", inc},
-    {"--", dec},        {",", comma},
+    {"--", dec},        {",", comma},      {"&&", _and},    {"||", _or},
+    {"!=", _not},
 };
 
-struct token {
+struct token_t {
   int tid;
   enum token_type type;
-  bool is_string;
   int nvalue;
   char *svalue;
 };
 
-typedef struct line {
-  int token_count;
-  struct token token_table[MAX_TOKENS_PER_LEXEME];
-  int line_n; // line number
-} line;
-
-struct lines_t {
-  struct line *l;
-  int line_count;
-  int lc_capacity;
-};
-
-extern struct lines_t lines;
+extern struct token_t **token_table;
+extern int token_count;
 
 int run_lexer(char *file_stream, long file_size);
 int open_file(char *filename);
 int read_file_to_buffer(char *content_buffer);
-
-int _return_latest_lexeme_id();
-int _return_latest_token_id();
-int _return_prev_lexeme_id();
-int _return_prev_token_id();
 
 #endif

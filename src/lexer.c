@@ -5,213 +5,182 @@
 #include <stdlib.h>
 #include <string.h>
 
-static bool is_keyword(char *word) {
+static int token_capacity = 0;
+int token_count = 0;
+
+static int grow_token_table() {
+  if (token_count >= token_capacity) {
+    int new_cap =
+        (token_capacity == 0) ? INITIAL_TOKEN_CAP : token_capacity * 2;
+
+    struct token_t **temp =
+        realloc(token_table, new_cap * sizeof(struct token_t *));
+
+    if (temp == NULL) {
+      printf("[LEXER][_CREATE_TOKEN]: Unable to resize token table\n");
+      return EXIT_FAILURE;
+    }
+
+    token_table = temp;
+    token_capacity = new_cap;
+  }
+
+  return EXIT_SUCCESS;
+}
+
+static bool is_token_type(char c) {
   int arr_size = sizeof(types) / sizeof(types[0]);
   for (int i = 0; i < arr_size; i++) {
-    if (strcmp(word, types[i].lexeme) == 0) {
+    if (strcmp(&c, types[i].lexeme) == 0) {
       return true;
     }
   }
+
+  if (c == '|' || c == '&' || c == '!') {
+    return true;
+  }
+
   return false;
 }
 
-static void _create_tokken(char *word) {
+static void handle_non_keyword(char *buffer, struct token_t *new_token) {
+  if (!isdigit(buffer[0])) {
+    int buffer_len = strlen(buffer);
 
-  int lex_id = _return_latest_lexeme_id();
-  int token_id = _return_latest_token_id();
-
-  // printf("[LEXER][ANALYZE_LINE]: Line count: %d\n", lex_id);
-  // printf("[LEXER][ANALYZE_LINE]: Token count: %d\n", token_id);
-
-  struct token *t = &lines.l[lex_id].token_table[token_id];
-
-  memset(t, 0, sizeof(struct token));
-  t->tid = token_id;
-
-  int arr_size = sizeof(types) / sizeof(types[0]);
-
-  for (int i = 0; i < arr_size; i++) {
-    if (strcmp(word, types[i].lexeme) == 0) {
-      t->type = types[i].type;
-      lines.l[lex_id].token_table[token_id] = *t;
-      lines.l[lex_id].token_count++;
-      return;
-    }
-  }
-
-  if (!isdigit(word[0])) {
-    int word_len = strlen(word);
-
-    if (word_len > 0) {
-      t->svalue = malloc(word_len + 1);
-      memcpy(t->svalue, word, strlen(word));
-      t->svalue[word_len] = '\0';
-      t->is_string = true;
+    if (buffer_len > 0) {
+      new_token->svalue = malloc(buffer_len + 1);
+      memcpy(new_token->svalue, buffer, strlen(buffer));
+      new_token->svalue[buffer_len] = '\0';
     }
 
-    t->type = ident;
-
-    lines.l[lex_id].token_table[token_id] = *t;
-    lines.l[lex_id].token_count++;
-    return;
+    new_token->type = ident;
+  } else {
+    new_token->nvalue = atoi(buffer);
+    new_token->type = int_lit;
   }
-
-  t->nvalue = atoi(word);
-  t->type = int_lit;
-
-  lines.l[lex_id].token_table[token_id] = *t;
-  lines.l[lex_id].token_count++;
-
-  /*printf("[_CREATE_TOKKEN]: Token created with the following attributes: \n");
-  printf("[_CREATE_TOKKEN]: Tid: %d\n", t->tid);
-  printf("[_CREATE_TOKKEN]: Type: %d\n", t->type);
-  printf("[_CREATE_TOKKEN]: Is_string: %d\n", t->is_string);
-  printf("[_CREATE_TOKKEN]: N_value: %d\n", t->nvalue);
-  printf("[_CREATE_TOKKEN]: S_value: %s\n", t->svalue);*/
 }
 
-static int analyze_line(char *line, int line_length) {
+static int _create_token(char *buffer) {
 
-  // printf("[LEXER][ANALYZE_LINE]: Received line: %s\n", line);
+  // printf("[_create_token]: Received buffer: %s\n", buffer);
 
-  int word_pos = 0;
-  char *word = malloc(line_length);
-
-  if (word == NULL) {
-    fprintf(stderr, "Unable to allocate word buffer");
+  if (grow_token_table() == EXIT_FAILURE) {
     return EXIT_FAILURE;
   }
 
-  memset(word, 0, line_length);
+  struct token_t *new_token = malloc(sizeof(struct token_t));
+  if (new_token == NULL) {
+    // printf("[LEXER][_CREATE_TOKEN]: Unable to allocate space to new
+    // token\n");
+    return EXIT_FAILURE;
+  }
 
-  bool reading_comment = false;
+  bool was_keyword = false;
 
-  for (int i = 0; i < line_length; i++) {
+  memset(new_token, 0, sizeof(struct token_t));
+  int arr_size = sizeof(types) / sizeof(types[0]);
 
-    char c = line[i];
-    char next_c = '\0';
-
-    if (i + 1 < line_length) {
-      next_c = line[i + 1];
-    }
-
-    // printf("[LEXER][ANALYZE_LINE]: _cur_c: %c\n", c);
-    // printf("[LEXER][ANALYZE_LINE]: next_c: %c\n", next_c);
-    // printf("[LEXER][ANALYZE_LINE]: state of word buffer: %s\n", word);
-
-    if (c == '\0')
-      break;
-
-    if ((c == ' ' && next_c == ' ') || c == '\n') {
-      continue;
-    }
-
-    if (c == '"') {
-      printf("[LEXER][ANALYZE_LINE]: Reading a str_lit!\n");
-      reading_comment = !reading_comment;
-    }
-
-    if (!reading_comment && is_keyword(&c)) {
-      printf(
-          "[LEXER][ANALYZE_LINE]: Char was a keyword: %c, word length: %ld\n",
-          c, strlen(word));
-
-      if (word_pos != 0) {
-        printf("[LEXER][ANALYZE_LINE]: Sending word: %s\n", word);
-        _create_tokken(word);
-        memset(word, 0, line_length);
-        word_pos = 0;
-      }
-
-      word[0] = c;
-      word[1] = '\0';
-
-      if (next_c == '=' || next_c == '>' || next_c == '-' || next_c == '+') {
-        word[1] = next_c;
-        word[2] = '\0';
-        i++;
-      }
-
-      _create_tokken(word);
-
-      memset(word, 0, line_length);
-      word_pos = 0;
-
-      continue;
-    }
-
-    if (c != ' ') {
-      // printf("[LEXER][ANALYZE_LINE]: Saving char: %c\n", c);
-      word[word_pos] = c;
-      word_pos++;
-    }
-
-    if (next_c == ' ' || next_c == ';') {
-      _create_tokken(word);
-      memset(word, 0, line_length);
-      word_pos = 0;
+  for (int i = 0; i < arr_size; i++) {
+    if (strcmp(buffer, types[i].lexeme) == 0) {
+      // printf("[_create_token]: Found a match: %s\n", types[i].lexeme);
+      new_token->type = types[i].type;
+      was_keyword = true;
     }
   }
 
-  free(word);
+  if (!was_keyword) {
+    handle_non_keyword(buffer, new_token);
+  }
+
+  new_token->tid = token_count;
+
+  token_table[token_count] = new_token;
+
+  token_count++;
   return EXIT_SUCCESS;
 }
 
 int run_lexer(char *file_stream, long file_size) {
 
-  lines.l = malloc(INITIAL_LINES_ARRAY_SIZE * sizeof(struct line));
+  int word_pos = 0;
+  int char_id = 0;
+  bool reading_str_lit = false;
 
-  if (lines.l == NULL) {
-    return EXIT_FAILURE;
-  }
-  lines.lc_capacity = INITIAL_LINES_ARRAY_SIZE;
-
-  int lb_pos = 0;
-  int current_char = 0;
-  char *line_buffer = malloc(file_size + 1);
-
-  if (line_buffer == NULL) {
+  char *word = malloc(file_size + 1);
+  if (word == NULL) {
     fprintf(stderr, "Could not allocate a buffer");
     return EXIT_FAILURE;
   }
 
   while (1) {
-    char c = file_stream[current_char];
+    char c = file_stream[char_id];
+    char next_c = '\0';
 
     if (c == '\0') {
       break;
     }
 
-    if (c == '\t') {
-      current_char++;
+    if (char_id + 1 < file_size) {
+      next_c = file_stream[char_id + 1];
+    }
+
+    if (c == '\t' || c == '\n' || (c == ' ' && next_c == ' ')) {
+      char_id++;
       continue;
     }
 
-    if (c == '\n') {
-      line_buffer[lb_pos] = c;
-      lb_pos++;
-      line_buffer[lb_pos] = '\0';
+    if (c == '"') {
+      reading_str_lit = !reading_str_lit;
+    }
 
-      if (analyze_line(line_buffer, strlen(line_buffer)) == EXIT_FAILURE) {
-        free(line_buffer);
+    if (!reading_str_lit && is_token_type(c)) {
+
+      if (word_pos != 0) {
+        printf("[LEXER][ANALYZE_LINE]: Sending word: %s\n", word);
+        _create_token(word);
+        memset(word, 0, file_size);
+        word_pos = 0;
+      }
+
+      // printf("[LEXER]: current char was a keyword: %c\n", c);
+      word[word_pos] = c;
+      word_pos++;
+
+      if (next_c == '=' || next_c == '>' || next_c == '-' || next_c == '+') {
+        // printf("[LEXER]: next_char was a keyword: %c\n", next_c);
+        word[word_pos] = next_c;
+        word_pos++;
+        char_id++;
+      }
+
+      word[word_pos] = '\0';
+      word_pos++;
+
+      if (_create_token(word) == EXIT_FAILURE) {
         return EXIT_FAILURE;
       }
 
-      lines.line_count++;
-      printf("[LEXER][RUN_LEXER]: File line count: %d\n", lines.line_count);
-
-      memset(line_buffer, 0, file_size);
-      lb_pos = 0;
-      current_char++;
+      memset(word, 0, file_size);
+      word_pos = 0;
+      char_id++;
 
       continue;
     }
 
-    line_buffer[lb_pos] = c;
-    lb_pos++;
-    current_char++;
+    if (c != ' ') {
+      word[word_pos] = c;
+      word_pos++;
+    }
+
+    if (next_c == ' ' || next_c == ';') {
+      word[word_pos] = '\0';
+      _create_token(word);
+      memset(word, 0, file_size);
+      word_pos = 0;
+    }
+    char_id++;
   }
 
-  free(line_buffer);
-  return EXIT_FAILURE;
+  free(word);
+  return EXIT_SUCCESS;
 }
