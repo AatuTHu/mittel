@@ -6,6 +6,7 @@
 #include <string.h>
 
 static int token_capacity = 0;
+static int line_n = 1;
 int token_count = 0;
 
 static int grow_token_table() {
@@ -52,8 +53,12 @@ static void handle_non_keyword(char *buffer, struct token_t *new_token) {
       memcpy(new_token->svalue, buffer, strlen(buffer));
       new_token->svalue[buffer_len] = '\0';
     }
-
     new_token->type = ident;
+
+    if (buffer[0] == '"') {
+      new_token->type = str_lit;
+    }
+
   } else {
     new_token->nvalue = atoi(buffer);
     new_token->type = int_lit;
@@ -93,6 +98,7 @@ static int _create_token(char *buffer) {
   }
 
   new_token->tid = token_count;
+  new_token->line_n = line_n;
 
   token_table[token_count] = new_token;
 
@@ -117,6 +123,9 @@ int run_lexer(char *file_stream, long file_size) {
     char next_c = '\0';
 
     if (c == '\0') {
+      word[0] = '@';
+      word[1] = c;
+      _create_token(word);
       break;
     }
 
@@ -124,9 +133,15 @@ int run_lexer(char *file_stream, long file_size) {
       next_c = file_stream[char_id + 1];
     }
 
-    if (c == '\t' || c == '\n' || (c == ' ' && next_c == ' ')) {
-      char_id++;
-      continue;
+    if (!reading_str_lit) {
+      if (c == '\n') {
+        line_n++;
+      }
+
+      if (c == '\t' || c == '\n' || (c == ' ' && next_c == ' ')) {
+        char_id++;
+        continue;
+      }
     }
 
     if (c == '"') {

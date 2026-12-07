@@ -47,6 +47,7 @@ enum token_type { // C keywords start with _
   _and, // &&
   _or,  //||
   _not, //!=
+  _EOF,
 };
 
 typedef struct {
@@ -63,11 +64,12 @@ static const Token_type_map types[] = {
     {"}", ccb},         {";", semi},       {"==", equ},     {"<", smth},
     {">", bith},        {"<=", smorth},    {">=", biorth},  {"++", inc},
     {"--", dec},        {",", comma},      {"&&", _and},    {"||", _or},
-    {"!=", _not},
+    {"!=", _not},       {"@", _EOF},
 };
 
 struct token_t {
   int tid;
+  int line_n;
   enum token_type type;
   int nvalue;
   char *svalue;

@@ -2,7 +2,7 @@
 
 ## Notation
 
-- `stms` = statement; `expr` = expression; `list_expr` = logical chain (`&&` / `||`).
+- `stms` = statement; `expr` = expression.
 - `A | B` means choose one of `A` or `B`.
 - `[ A ]` means `A` is optional (zero or one occurrence).
 - `A :: B` means `A` immediately followed by `B` (token or nonterminal sequence).
@@ -65,14 +65,14 @@ Delimiters, punctuation, and operators map source lexemes to token types used by
 1. **Control Flow Scope Rules:**
   - `cont` and `break` are valid only inside a `block` nested within a `loop` statement.
   - `else` and `else if` attach only to an immediately preceding `if` statement.
-  - `ret` with an `list_expr` is valid in `int` and `str` functions; bare `ret;` is valid in `void` functions.
+  - `ret` with an `expr_list` is valid in `int` and `str` functions; bare `ret;` is valid in `void` functions.
 2. Function parameter declaration.
   - `fn_params` can be declared with initial value or if left without initial value the `fn_params` are then initialized as 0 for `int` or `NULL` for `str`.
 
 ## Operator Precedence (Highest to Lowest)
 
-1. Primary & Calls: `int_lit | str_lit | ident | call_expr | rob :: list_expr :: rcb`
-2. Prefix & Postfix Unary: `( sub :: primary ) | ( primary :: ( inc | dec ) )`
+1. Calls: `call_stms`
+2. Prefix & Postfix Unary: `( sub :: args ) | ( args :: ( inc | dec ) )`
 3. Multiplicative: `mul | div`
 4. Additive: `add | sub`
 5. Relational: `equ | not | smth | bith | smorth | biorth`
@@ -81,85 +81,37 @@ Delimiters, punctuation, and operators map source lexemes to token types used by
 
 ## Productions
 
-- `program`:
-  `fn_decl` :: `....`
-
-- `fn_params`:
-  `rob` :: `[ ( int | str ) :: ident :: [ mov :: ( int_lit | str_lit) ] :: [ comma :: ( int | str ) :: ident :: [ mov ::( int_lit | str_lit) ] .... ] ]` :: `rcb`
+- `program` :: `(fn_decl)` :: `....` :: `EOF`
 
 - `fn_decl`:
-  `fn` :: `( int | str | void )` :: `ident` :: `fn_params` :: `arrow` :: `block`
+  `fn` :: `int | str` :: `ident` :: `mov` :: `rob` :: `[fn_param_decl]` :: `rcb` :: `arrow` :: `block`
+- `fn_param_decl`:
+  `(int | str` :: `ident`` :: `[mov :: int_lit | str_lit])` :: `comma)` :: `....`
 
 - `block`:
-  `cob` :: `[ stms_list ]` :: `ccb`
-
-- `stms_list`:
-  `stms` :: `....`
-
-- `expr`:
-| `unary_expr`
-| `mul_expr`
-| `add_expr`
-| `rel_expr`
-| `expr`
-| `list_expr`
-| `call_expr`
-
-- `unary_expr`:
-  `sub` :: `unary_expr`
-| `primary` :: `[ inc | dec ]`
-
-- `mul_expr`:
-  `unary_expr` :: `[ ( mul | div ) :: unary_expr :: .... ]`
-
-- `add_expr`:
-  `mul_expr` :: `[ ( add | sub ) :: mul_expr :: .... ]`
-
-- `rel_expr`:
-  `add_expr` :: `[ ( equ | not | smth | bith | smorth | biorth ) :: add_expr ]`
-
-- `expr`:
-  `rel_expr`
-
-- `list_expr`:
-  `expr` :: `[ ( and | or ) :: expr :: .... ]`
-
-- `call_expr`:
-  `ident` :: `rob` :: `[ list_expr :: [ comma :: list_expr :: .... ] ]` :: `rcb`
+  `cob` :: `stms` :: `ccb`
 
 - `stms`:
   `assign_stms`
-| `inc_dec_stms`
+| `loop_stms`
+| `if_stms`
 | `call_stms`
-| `math_stms`
-| `ret_stms`
 | `cont_stms`
 | `break_stms`
-| `if_stms`
-| `loop_stms`
+| `inc_dec_stms`
+| `ret_stms`
 
 - `assign_stms`:
-  `ident` :: `mov` :: `expr` :: `semi`
+  `int | strl` :: `ident` :: `mov` :: `expr` :: `semi`
 
-- `inc_dec_core`:
-  `ident` :: `( inc | dec )`
+- `loop`:
+  `loop` :: `rob` :: `expr | int_lit | ident` :: `rcb` :: `cob` :: `block` :: `ccb`
 
-- `inc_dec_stms`:
-  `inc_dec_core` :: `semi`
+- `if_stms`:
+  `if` :: `rob` :: `expr_list` :: `rcb` :: `block` :: `[else` :: `if` :: `rob` :: `expr_list` :: `rcb` :: `block` :: `....` :: `else` :: `block]`
 
 - `call_stms`:
-  `call_expr` :: `semi`
-
-- `math_atom`:
-  `int_lit`
-| `ident`
-| `call_expr`
-
-- `math_stms`:
-  `math_expr` :: `semi`
-
-- `ret_stms`:
-  `ret` :: `[ list_expr ]` :: `semi`
+  `ident` :: `rob` :: `args` :: `rcb` :: `semi`
 
 - `cont_stms`:
   `cont` :: `semi`
@@ -167,16 +119,35 @@ Delimiters, punctuation, and operators map source lexemes to token types used by
 - `break_stms`:
   `break` :: `semi`
 
-- `if_stms`:
-  `if` :: `rob` :: `list_expr` :: `rcb` :: `block` :: `[ else :: if :: rob :: list_expr :: rcb :: block :: .... ]` :: `[ else :: block ]`
+- `inc_dec_stms`:
+  `inc_dec_expr` :: `semi`
 
-- `loop_stms`:
-  `loop` :: `rob` :: `( inc_dec_core | ident  )` :: `rcb` :: `block`
+- `ret_stms`:
+  `ret` :: `args`
 
-- `primary`:
-  `int_lit`
-| `str_lit`
-| `ident`
-| `call_expr`
-| `rob` :: `list_expr` :: `rcb`
+- `args`:
+  `int_lit | str_lit | ident | expr_list | call_stms`
+
+- `expr`:
+  `cond_expr`
+| `lv_math_expr`
+| `up_math_expr`
+| `inc_dec_expr`
+| `expr_list`
+
+- `cond_expr`:
+  `expr_list` :: `equ | not | smth | bith | smorth | biorth` :: `expr_list`
+
+- `lv_math_expr`:
+  `ident | int_lit` :: `sub | add` :: `ident | lit`
+
+- `up_math_expr`:
+  `ident | int_lit` :: `mul | div` :: `ident | lit`
+
+- `inc_dec_expr`:
+  `ident` :: `inc | dec`
+
+- `expr_list`:
+  `cond_expr | lv_math_expr | up_math_expr` :: `[(and | or` :: `cond_expr | lv_math_expr | up_math_expr)` :: `....]`
+
 

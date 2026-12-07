@@ -41,7 +41,7 @@ int main(int argc, char *argv[]) {
 
     struct token_t *t = token_table[tid];
 
-    printf("[MAIN][INFO]: Token %d type is: ", tid);
+    printf("[MAIN][INFO]: Token %d at line: %d type is: ", tid, t->line_n);
 
     int arr_size = sizeof(types) / sizeof(types[0]);
     for (int k = 0; k < arr_size; k++) {
@@ -51,7 +51,7 @@ int main(int argc, char *argv[]) {
       }
 
       if (t->type == ident) {
-        printf("%s\n", t->svalue);
+        printf("ident %s\n", t->svalue);
         break;
       }
 
@@ -61,7 +61,7 @@ int main(int argc, char *argv[]) {
       }
 
       if (t->type == str_lit) {
-        printf("%s\n", t->svalue);
+        printf(" %s\n", t->svalue);
         break;
       }
     }
