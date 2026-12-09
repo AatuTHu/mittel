@@ -9,6 +9,7 @@
 #include <string.h>
 
 #define INITIAL_TOKEN_CAP 200
+#define INITIAL_AST_CAP 20
 
 enum token_type { // C keywords start with _
   ident,
@@ -78,7 +79,38 @@ struct token_t {
 extern struct token_t **token_table;
 extern int token_count;
 
+enum node_type {
+  n_program,
+  n_fn,
+  n_args,
+  n_block_param,
+  n_loop,
+  n_if,
+  n_cond_expr,
+  n_call,
+  n_break,
+  n_cont,
+  n_dec_inc,
+  n_fn_call,
+  n_ret,
+  n_lw_math,
+  n_up_math,
+};
+
+struct ast_t {
+  enum node_type type;
+  enum token_type op;
+  struct ast_t *left, *right;
+  char *svalue;
+  int nvalue;
+  int line;
+};
+
+extern struct ast_t **ast_table;
+extern int ast_count;
+
 int run_lexer(char *file_stream, long file_size);
+int run_parser();
 int open_file(char *filename);
 int read_file_to_buffer(char *content_buffer);
 

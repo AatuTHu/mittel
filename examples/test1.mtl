@@ -1,2 +1,5 @@
-int ret_val = 12;
-ret ret_val;
+fn int main = () => {
+  int ret_val = 12;
+  ret ret_val;
+}
+

@@ -130,7 +130,7 @@ Delimiters, punctuation, and operators map source lexemes to token types used by
 
 - `expr`:
   `cond_expr`
-| `lv_math_expr`
+| `lw_math_expr`
 | `up_math_expr`
 | `inc_dec_expr`
 | `expr_list`
@@ -138,7 +138,7 @@ Delimiters, punctuation, and operators map source lexemes to token types used by
 - `cond_expr`:
   `expr_list` :: `equ | not | smth | bith | smorth | biorth` :: `expr_list`
 
-- `lv_math_expr`:
+- `lw_math_expr`:
   `ident | int_lit` :: `sub | add` :: `ident | lit`
 
 - `up_math_expr`:
@@ -148,6 +148,6 @@ Delimiters, punctuation, and operators map source lexemes to token types used by
   `ident` :: `inc | dec`
 
 - `expr_list`:
-  `cond_expr | lv_math_expr | up_math_expr` :: `[(and | or` :: `cond_expr | lv_math_expr | up_math_expr)` :: `....]`
+  `cond_expr | lw_math_expr | up_math_expr` :: `[(and | or` :: `cond_expr | lw_math_expr | up_math_expr)` :: `....]`
 
 

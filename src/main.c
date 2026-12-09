@@ -3,6 +3,7 @@
 #include <stdlib.h>
 
 struct token_t **token_table = NULL;
+struct ast_t **ast_table = NULL;
 
 int main(int argc, char *argv[]) {
   if (argc != 2) {
