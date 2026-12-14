@@ -98,8 +98,8 @@ enum node_type {
 };
 
 struct ast_t {
-  enum node_type type;
-  enum token_type op;
+  enum node_type node_type;
+  enum token_type token_type;
   struct ast_t *left, *right;
   char *svalue;
   int nvalue;

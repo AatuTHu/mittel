@@ -38,6 +38,13 @@ int main(int argc, char *argv[]) {
     return EXIT_FAILURE;
   }
 
+  if (run_parser() == EXIT_FAILURE) {
+    fprintf(stderr, "Failed to parse");
+    free(content_buffer);
+
+    return EXIT_FAILURE;
+  }
+
   for (int tid = 0; tid < token_count; tid++) {
 
     struct token_t *t = token_table[tid];
